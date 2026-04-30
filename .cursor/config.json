@@ -1,0 +1,7 @@
+{
+  "rules": {
+    "enabled": true,
+    "defaultFile": ".cursor/rules/jg-product-rules.mdc",
+    "autoLoad": true
+  }
+}
