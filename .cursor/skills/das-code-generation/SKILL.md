@@ -1,6 +1,6 @@
 ---
 name: das-code-generation
-description: 监管平台项目前端代码生成规范，包括仅前端/桌面端、无 header、文件与数据分离、示例数据与 Excel/通知等约束；主要操作按钮须用 primary 实心、禁止 plain。Use when the user chooses to generate code after design and requirement doc are done, or when adding new frontend pages or modules for this project.
+description: 协调指挥类平台项目前端代码生成规范，包括仅前端/桌面端、无 header、文件与数据分离、示例数据与 Excel/通知等约束；主要操作按钮须用 primary 实心、禁止 plain。Use when the user chooses to generate code after design and requirement doc are done, or when adding new frontend pages or modules for this project.
 ---
 
 # 代码生成规范（第四步）

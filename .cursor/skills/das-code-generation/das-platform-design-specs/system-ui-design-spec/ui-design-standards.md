@@ -1,4 +1,4 @@
-# 监管平台界面设计标准
+# 平台界面设计标准
 
 > **历史兼容索引**：现行条文以 **`global-layout.md`**、**`business-page-structure.md`**、**`component-styles.md`** 为准。若与下列「旧版章节」记忆不一致，以上述三份为准；本文件**不重复**细则，避免双维护。
 

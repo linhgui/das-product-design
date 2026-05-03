@@ -1,11 +1,11 @@
 ---
 name: das-example-data-person-name
-description: 示例数据人名规范：示例数据中的联系人、操作人、当前用户等人名字段须使用真实感强的中文姓名，禁止使用“张三、李四、王五、赵六”等明显占位符。Use when generating or updating example/mock data that contains person names for this supervision platform project.
+description: 示例数据人名规范：示例数据中的联系人、操作人、当前用户等人名字段须使用真实感强的中文姓名，禁止使用“张三、李四、王五、赵六”等明显占位符。Use when generating or updating example/mock data that contains person names for this coordination platform project.
 ---
 
 # 示例数据人名规范
 
-在监管平台项目中，凡**示例数据、模拟数据、样本数据**里出现**人名**的字段（如当前用户、联系人、操作人、发布人、经办人等），必须遵循本规范。
+在本项目中，凡**示例数据、模拟数据、样本数据**里出现**人名**的字段（如当前用户、联系人、操作人、发布人、经办人等），必须遵循本规范。
 
 ## 要求
 

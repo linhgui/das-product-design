@@ -1,11 +1,11 @@
 ---
 name: das-example-data-time
-description: 示例数据时间规范：更新或生成示例数据时，先获取当前时间，再基于当前时间生成示例数据；使用公共工具 exampleDataTimeUtils。Use when generating or updating example/mock data, sample data, or any time fields in data files for this supervision platform project.
+description: 示例数据时间规范：更新或生成示例数据时，先获取当前时间，再基于当前时间生成示例数据；使用公共工具 exampleDataTimeUtils。Use when generating or updating example/mock data, sample data, or any time fields in data files for this coordination platform project.
 ---
 
 # 示例数据时间规范
 
-在监管平台项目中，凡**生成或更新示例数据、模拟数据、样本数据**时，时间字段必须遵循本规范。
+在本项目中，凡**生成或更新示例数据、模拟数据、样本数据**时，时间字段必须遵循本规范。
 
 ## 要求
 

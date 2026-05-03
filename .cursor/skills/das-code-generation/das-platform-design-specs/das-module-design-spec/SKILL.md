@@ -1,6 +1,6 @@
 ---
 name: das-module-design-spec
-description: 监管平台功能模块设计规范。含模块分类、功能设计原则、权限设计、页面与数据交互及错误处理。Use when designing or implementing 功能模块、列表/详情/弹窗、权限与数据交互, or when reviewing feature design to align with platform module standards.
+description: 协调指挥类平台功能模块设计规范。含模块分类、功能设计原则、权限设计、页面与数据交互及错误处理。Use when designing or implementing 功能模块、列表/详情/弹窗、权限与数据交互, or when reviewing feature design to align with platform module standards.
 ---
 
 # 功能模块设计规范 Skill
@@ -45,9 +45,9 @@ description: 监管平台功能模块设计规范。含模块分类、功能设�
 
 ## 3. 功能设计原则
 
-- **业务导向**：功能有明确业务价值，符合监管流程，优先高频核心功能，兼顾可扩展与可维护。
+- **业务导向**：功能有明确业务价值，符合指挥协同业务流程，优先高频核心功能，兼顾可扩展与可维护。
 - **用户体验**：操作符合习惯，信息清晰易懂，降低学习成本，提供引导与帮助。
-- **合规**：界面符合监管规范，数据展示符合保密与审计要求，权限分级管理。
+- **合规**：界面符合平台统一设计规范，数据展示符合保密与审计要求，权限分级管理。
 - **权限控制**：菜单权限、按钮权限、数据权限、字段权限按角色控制。
 
 ---

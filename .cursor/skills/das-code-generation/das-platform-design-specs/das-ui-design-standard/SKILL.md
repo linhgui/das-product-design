@@ -1,6 +1,6 @@
 ---
 name: das-ui-design-standard
-description: 监管平台界面合规；条文见 system-ui-design-spec/*.md，本文件为调用门禁与自检。Use when designing or implementing UI、页面布局、组件样式、按钮与交互, or when reviewing or modifying interface to align with platform design standards.
+description: 协调指挥类平台界面合规；条文见 system-ui-design-spec/*.md，本文件为调用门禁与自检。Use when designing or implementing UI、页面布局、组件样式、按钮与交互, or when reviewing or modifying interface to align with platform design standards.
 ---
 
 # 界面设计标准 Skill
