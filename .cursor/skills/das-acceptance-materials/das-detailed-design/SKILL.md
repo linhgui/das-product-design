@@ -59,7 +59,7 @@ description: 编写本项目的详细设计说明书。含组件/类/函数级�
 ## 与概要设计、代码的关系
 
 - 详细设计应**对应**概要设计中的模块与接口，并细化到可指导单文件/单接口实现。
-- 若项目采用「文件与数据分离、页面拆多组件」等规范，详细设计中的组件与目录划分须与规范一致（可引用 `.cursor/skills/das-code-generation/system-ui-design-spec/`）。
+- 若项目采用「文件与数据分离、页面拆多组件」等规范，详细设计中的组件与目录划分须与规范一致（可引用 `.cursor/skills/das-code-generation/das-platform-design-specs/system-ui-design-spec/`）。
 
 ---
 
@@ -78,5 +78,4 @@ description: 编写本项目的详细设计说明书。含组件/类/函数级�
 |------|------|
 | 详细设计说明书目录 | `product/详细设计说明书/`（不按模块分子目录，详见目录内 README） |
 | 概要设计说明书目录 | `product/概要设计说明书/` |
-| 需求文档（章节与示例） | `.cursor/skills/das-requirements-design/requirement-document-writing-spec/requirement-document-template.md` |
-| 需求文档（规则与质量） | `.cursor/skills/das-requirements-design/requirement-document-writing-spec/requirement-document-writing-guidelines.md` |
+| 需求文档（章节、示例与规则） | `.cursor/skills/das-requirement-delivery/das-requirement-document/requirement-document-template.md`（第一编 + 第二编） |

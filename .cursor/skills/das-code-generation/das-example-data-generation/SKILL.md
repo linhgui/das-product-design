@@ -7,6 +7,8 @@ description: 示例数据生成规范：统一约束示例/模拟数据的结构
 
 在本项目中，凡生成或更新**示例数据 / 模拟数据 / 演示数据**时，统一遵循本 skill。
 
+**子规范路径**：时间与示例数据人名等专项约束位于同目录 **`das-example-data-embed-skills/`** 下。
+
 ## 适用场景
 
 - 新建页面需要配套示例数据文件。
@@ -18,21 +20,21 @@ description: 示例数据生成规范：统一约束示例/模拟数据的结构
 
 1. **结构一致**：字段名、字段层级、数据类型必须与页面/模块当前使用结构一致。
 2. **数量合理**：每类示例数据建议 **11-15 条**；若为分组/分页场景，各分组均需有数据。
-3. **时间可信**：时间字段基于当前时间生成，优先调用 `das-example-data-time` 规范。
-4. **人名真实**：涉及联系人、操作人等字段时使用真实感中文姓名，优先调用 `das-example-data-person-name` 规范。
-5. **枚举对齐**：静态选项值来自枚举值管理，禁止硬编码失配值。
+3. **时间可信**：时间字段基于当前时间生成，优先调用 [`das-example-data-time`](das-example-data-embed-skills/das-example-data-time/SKILL.md) 规范。
+4. **人名真实**：涉及联系人、操作人等字段时使用真实感中文姓名，优先调用 [`das-example-data-person-name`](das-example-data-embed-skills/das-example-data-person-name/SKILL.md) 规范。
+5. **枚举对齐**：静态选项与需求文档 **`das-enum-management`** 枚举子章节一致，禁止硬编码失配值。
 6. **业务闭环**：主列表、详情、统计、时间轴等关联字段口径保持一致。
 
 ## 数据来源优先级（强制）
 
-1. **优先使用** `Docs/示例数据json/` 下已有示例数据文件（如：`单位档案.json`、`系统档案.json` 等）。
+1. **优先使用** `product/示例数据json/` 下已有示例数据文件（如：`单位档案.json`、`系统档案.json` 等）。
 2. 若存在同名或同业务域文件，先复用其字段结构与值域口径，再按当前需求做最小增量补充。
-3. 仅当 `Docs/示例数据json/` 无对应数据，或现有数据无法满足当前页面结构时，才允许新生成数据。
-4. 新生成数据应与 `Docs/示例数据json/` 的命名风格和字段风格保持一致，避免同域多套口径。
+3. 仅当 `product/示例数据json/` 无对应数据，或现有数据无法满足当前页面结构时，才允许新生成数据。
+4. 新生成数据应与 `product/示例数据json/` 的命名风格和字段风格保持一致，避免同域多套口径。
 
 ## 生成步骤（建议执行顺序）
 
-1. 在 `Docs/示例数据json/` 中检索是否有对应业务域数据文件。
+1. 在 `product/示例数据json/` 中检索是否有对应业务域数据文件。
 2. 若命中：优先抽取并复用数据结构、枚举口径和样例值。
 3. 若未命中：按本 skill 规则新生成数据，并明确“新生成原因”。
 4. 生成后执行本 skill 的“字段质量检查清单”。
@@ -58,8 +60,8 @@ description: 示例数据生成规范：统一约束示例/模拟数据的结构
 
 ## 与其他 skill 的关系
 
-- 需要时间字段时：调用 `das-example-data-time`。
-- 需要人名字段时：调用 `das-example-data-person-name`。
+- 需要时间字段时：调用 [`das-example-data-time`](das-example-data-embed-skills/das-example-data-time/SKILL.md)。
+- 需要人名字段时：调用 [`das-example-data-person-name`](das-example-data-embed-skills/das-example-data-person-name/SKILL.md)。
 - 需要下拉/状态字段时：可叠加 `das-enum-management` 约束。
 - 生成代码场景：通常作为 `das-code-generation` 的配套 skill 使用。
 
@@ -68,4 +70,4 @@ description: 示例数据生成规范：统一约束示例/模拟数据的结构
 - 本 skill 只约束示例数据生成，不直接定义页面交互规则。
 - 不在需求文档中写入代码实现细节；示例数据口径应与需求文档保持一致。
 - 发现需求字段与实现字段不一致时，先同步需求文档再更新示例数据。
-- 当 `Docs/示例数据json/` 与当前实现字段存在差异时，优先以当前实现为准，并在输出中说明映射或差异处理。
+- 当 `product/示例数据json/` 与当前实现字段存在差异时，优先以当前实现为准，并在输出中说明映射或差异处理。
