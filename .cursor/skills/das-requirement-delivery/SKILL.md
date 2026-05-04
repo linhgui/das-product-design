@@ -1,6 +1,6 @@
 ---
 name: das-requirement-delivery
-description: 将产品设计整理为需求文档，按模板生成或更新需求文档，并告知路径与定稿确认；阶段 4 须显式执行 pre-delivery-checklist.md 全文并在 logs/ 留痕。交付物为需求文档（Markdown），本 skill 不编写业务代码。需求定稿后若需前端实现，衔接 das-code-generation。
+description: 将产品设计整理为需求文档，按模板生成或更新需求文档，并告知路径与定稿确认；阶段 4 须显式执行 pre-delivery-checklist.md 全文并在 logs/ 留痕。交付物为需求文档（Markdown），本 skill 不编写业务代码。用户在「版本与确认」环节回复定稿确认后，须调用 das-requirement-to-html 为已确认的需求 Markdown 生成/更新同目录 HTML 预览。需求定稿后若需前端实现，衔接 das-code-generation。
 ---
 
 # 需求文档与交付（第二步、第三步）
@@ -158,6 +158,7 @@ flowchart TD
 | 数据验证规则章节 | `das-field-validation-rules`（`das-requirement-embed-skills/das-field-validation-rules/SKILL.md`） | 须满足 `####` 子结构（校验范围 → 正则按字段 `#####` + fenced `regex` 代码块 → 非正则 → 跨字段 → 验收清单）；无适用正则时须显式「本页无」及理由 |
 | 阶段 4 交付收口 | **须对照执行** `das-process-guides/pre-delivery-checklist.md` | **全文 0～15 项**；留痕见「阶段 4」；**不得**被其它 skill 替代 |
 | 需求定稿后需生成前端代码 | `das-code-generation` | 仅在用户明确要求生成代码时衔接 |
+| **用户就「本次需求是否确认已完成？」回复确认并完成状态回写后** | **`das-requirement-to-html`**（`das-agent-tooling/das-requirement-to-html/SKILL.md`） | **须**为本轮已确认的需求 `.md` 生成或更新预览 HTML；细则与路径约定以该 Skill 正文为准；回复须披露 HTML 路径 |
 | 功能或对外表述变化 | `das-whitepaper` | 需求变更与白皮书变更需保持一致 |
 | 编辑/删除/行为或 UI 变更维护 | `das-edit-delete-ops` | 同步 **`product/需求文档/**`**、模块化、枚举与跨文件一致；影响对外表述时叠加 **`das-whitepaper`** 等（见该 Skill 正文） |
 
@@ -183,7 +184,7 @@ flowchart TD
 | 字段表规则 | 默认值、唯一值、数据来源字段完整性 | `das-process-guides/field-writing-rules.md` |
 | **数据验证规则** | 模板 `### 数据验证规则` 子结构、正则按字段、验收清单 | **`das-requirement-embed-skills/das-field-validation-rules/SKILL.md`** |
 | 独立页面 | 是否独立成文；**2.13 步** | `das-page-layout-split-skills/SKILL.md` + `das-page-layout-split-skills/independent-pages/detail-page-flow.md`、`das-detail-page-check.md` |
-| 版本与确认 | 已确认/未确认、确认问句触发与状态回写 | `das-process-guides/version-and-confirmation.md` |
+| 版本与确认 | 已确认/未确认、确认问句触发与状态回写；**用户确认后**须联动 HTML 预览（见上表 `das-requirement-to-html`） | `das-process-guides/version-and-confirmation.md` |
 | README/索引/映射同步 | 菜单 README、总索引、映射联动更新 | `das-process-guides/readme-sync.md` |
 | 交付前门禁 | 漏调检查、重复校验、交付阻断项 | `das-process-guides/pre-delivery-checklist.md` |
 | **正文一致性走查** | 冲突、遗漏、锚点、字段表互斥等 | **`das-process-guides/requirement-doc-content-check.md`**（T1/T2/T3；与清单第 15 项联动） |
@@ -207,8 +208,8 @@ flowchart TD
 
 - 说明**路径、文件名、版本、状态**；触发条件时问：**「本次需求是否确认已完成？」**（仅针对需求定稿，不用于改 Rule/Skill）。
 - 定稿口径：`das-process-guides/version-and-confirmation.md`。
-- 用户确认 → 状态**已确认**、填确认日期、更新 README；若要代码再衔接 **`das-code-generation`**。
-- 未确认 → 保持**未确认**，按版本规则继续。
+- 用户确认 → 状态**已确认**、填确认日期、更新 README；**随后按 [`das-requirement-to-html`](../das-agent-tooling/das-requirement-to-html/SKILL.md)** 为本次已确认的需求 Markdown **生成或更新**同目录 `.html` 预览，并在回复中写明 HTML 路径；若要代码再衔接 **`das-code-generation`**。
+- 未确认 → 保持**未确认**，按版本规则继续（**不**强制生成 HTML；用户显式要求预览时仍可按 `das-requirement-to-html` 单独执行）。
 
 ## 代码与回复披露
 

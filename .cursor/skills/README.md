@@ -23,6 +23,7 @@
 | das-edit-delete-ops | [`das-requirement-delivery/das-edit-delete-ops/SKILL.md`](das-requirement-delivery/das-edit-delete-ops/SKILL.md) |
 | das-rule-loading | [`das-agent-tooling/das-rule-loading/SKILL.md`](das-agent-tooling/das-rule-loading/SKILL.md) |
 | das-self-improving-agent | [`das-agent-tooling/das-self-improving-agent/SKILL.md`](das-agent-tooling/das-self-improving-agent/SKILL.md) |
+| das-requirement-to-html | [`das-agent-tooling/das-requirement-to-html/SKILL.md`](das-agent-tooling/das-requirement-to-html/SKILL.md) |
 | das-code-generation | [`das-code-generation/SKILL.md`](das-code-generation/SKILL.md) |
 | das-ui-design-standard | [`das-code-generation/das-platform-design-specs/das-ui-design-standard/SKILL.md`](das-code-generation/das-platform-design-specs/das-ui-design-standard/SKILL.md) |
 | das-module-design-spec | [`das-code-generation/das-platform-design-specs/das-module-design-spec/SKILL.md`](das-code-generation/das-platform-design-specs/das-module-design-spec/SKILL.md) |
@@ -43,7 +44,7 @@
 | 目录 | 说明 |
 |------|------|
 | [`das-requirement-delivery/`](das-requirement-delivery/SKILL.md) | 需求交付总控、模板、页面拆分、嵌入 skill、流程指南；[子目录说明](das-requirement-delivery/README.md) |
-| [`das-agent-tooling/`](das-agent-tooling/README.md) | 规则加载、Rule/Skill 自改进 |
+| [`das-agent-tooling/`](das-agent-tooling/README.md) | 规则加载、Rule/Skill 自改进、可选需求→HTML |
 | [`das-code-generation/`](das-code-generation/README.md) | 代码生成、界面/模块规范、示例数据 |
 | [`das-acceptance-materials/`](das-acceptance-materials/README.md) | 概要/详细设计、功能规格表、白皮书 |
 

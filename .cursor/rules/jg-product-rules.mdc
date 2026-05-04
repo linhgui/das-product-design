@@ -105,6 +105,8 @@ alwaysApply: true
 
 **编辑/删除/行为变更维护** → `.cursor/skills/das-requirement-delivery/das-edit-delete-ops/SKILL.md`（`das-edit-delete-ops`；主 Rule **步骤 3** 叠加）
 
+**可选工具（非标准 Step）** → `.cursor/skills/das-agent-tooling/das-requirement-to-html/SKILL.md`（`das-requirement-to-html`：Markdown 需求文档 → 独立 HTML 预览；**用户显式选用**时执行；**另**：用户在 **`das-requirement-delivery`**「版本与确认」中定稿确认后**须**随该 Skill 调用本工具生成/更新预览 HTML。**不**替代 `das-code-generation`）
+
 ---
 
 ## 五、步骤 7 的收尾检查（标题层；逐项定义在 Skill）

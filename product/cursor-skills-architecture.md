@@ -32,6 +32,7 @@ flowchart TB
   subgraph AGT["包: das-agent-tooling"]
     SK_RL["Skill: das-rule-loading"]
     SK_SIA["Skill: das-self-improving-agent"]
+    SK_R2H["Skill: das-requirement-to-html\n（显式选用；定稿确认后由 RD 强制）"]
   end
 
   subgraph ACC["包: das-acceptance-materials"]
@@ -98,6 +99,7 @@ flowchart TB
     SK_RD --> SK_ENUM
     SK_RD --> SK_IEF
     SK_RD --> SK_FVR
+    SK_RD -->|定稿确认后| SK_R2H
   end
 
   RULES -.编排.-> SK_RD
@@ -142,6 +144,10 @@ flowchart TB
 
   SI["das-self-improving-agent"]
 
+  subgraph PTOOL["das-requirement-to-html（显式选用；定稿确认后强制）"]
+    R2H["das-requirement-to-html"]
+  end
+
   RL --> PD
   PD --> RD
   RD --> PS
@@ -154,6 +160,7 @@ flowchart TB
   UI --> G_UIS
   MS --> G_UIS
   RD -.定稿后用户确认.-> CG
+  RD -.定稿确认后 HTML 预览.-> R2H
   CG --> UI
   CG --> MS
   CG -.示例数据.-> ED
@@ -170,6 +177,7 @@ flowchart TB
 - **`das-page-layout-split`**：编排 **`layout-sections/*`** 与 **`independent-pages/*`** 两类 Guide。  
 - **`das-field-validation-rules`** Skill 编排 **`regex-reference/*`** 各条 Guide。  
 - **`system-ui-design-spec`**：由 **`das-ui-design-standard`** 与 **`das-module-design-spec`** 共同对照；三现行文件为真源（见各 Skill 正文）。
+- **`das-requirement-to-html`**：需求 Markdown → 静态 HTML。**用户显式选用**时可单独执行；另按 **`das-requirement-delivery`** / **`version-and-confirmation.md`**，用户对「本次需求是否确认已完成？」**确认定稿并完成状态回写后须调用**（默认与源 `.md` 同目录 `.html`，常用 **`build_full_html.py`**）。图中 **`RD -.定稿确认后 HTML 预览.-> R2H`** 表示该强制边；**不**替代 `das-code-generation`。
 
 ---
 
@@ -190,6 +198,7 @@ flowchart TB
 | das-field-validation-rules | `.cursor/skills/das-requirement-delivery/das-requirement-embed-skills/das-field-validation-rules/SKILL.md` |
 | das-rule-loading | `.cursor/skills/das-agent-tooling/das-rule-loading/SKILL.md` |
 | das-self-improving-agent | `.cursor/skills/das-agent-tooling/das-self-improving-agent/SKILL.md` |
+| das-requirement-to-html | `.cursor/skills/das-agent-tooling/das-requirement-to-html/SKILL.md` |
 | das-code-generation | `.cursor/skills/das-code-generation/SKILL.md` |
 | das-ui-design-standard | `.cursor/skills/das-code-generation/das-platform-design-specs/das-ui-design-standard/SKILL.md` |
 | das-module-design-spec | `.cursor/skills/das-code-generation/das-platform-design-specs/das-module-design-spec/SKILL.md` |
@@ -264,6 +273,17 @@ flowchart TB
 | 类型 | 路径 |
 |------|------|
 | Template | `das-acceptance-materials/das-whitepaper/das-whitepaper-template/das-whitepaper-template.md` |
+
+### 4.7 归属 **`das-requirement-to-html`**（脚本与模板说明）
+
+前缀：`.cursor/skills/das-agent-tooling/das-requirement-to-html/`
+
+| 类型 | 相对前缀路径 |
+|------|----------------|
+| 生成脚本（方案01 单页 HTML） | `build_full_html.py` |
+| 内联样式模板说明 | `inline-html-style-template.md` |
+
+定稿确认后的调用门禁见 **`das-requirement-delivery`** 与 **`das-process-guides/version-and-confirmation.md`**；条文以各 **`SKILL.md`** 为准。
 
 ---
 

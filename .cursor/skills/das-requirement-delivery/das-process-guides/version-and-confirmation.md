@@ -25,7 +25,8 @@
 - 用户确认后必须同步：
   1. 文档 `文档信息` 状态改为“已确认”；
   2. 填写确认日期（默认当天，用户指定则按指定）；
-  3. 更新相关清单中的状态与版本信息。
+  3. 更新相关清单中的状态与版本信息；
+  4. **HTML 预览**：对已落盘、本轮定稿的需求 Markdown，按 **`das-agent-tooling/das-requirement-to-html/SKILL.md`** 生成或更新预览 HTML（默认与源 `.md` 同目录、同名 `.html`；优先运行仓库内 **`.cursor/skills/das-agent-tooling/das-requirement-to-html/build_full_html.py`**，形如 `python3 …/build_full_html.py <需求.md> [-o …]`，无脚本环境时按该 Skill 正文手工等价产出）。须在回复中**告知 HTML 路径**；未生成不得宣称「确认后动作」已闭环。
 
 ## 5. 与代码生成衔接
 
