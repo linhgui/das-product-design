@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>jg-product-skill · 工程介绍与 Skills 架构（团队分享）</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #fff;
+      --text: #1a1d21;
+      --muted: #5c6570;
+      --accent: #0b57d0;
+      --border: #e1e4e8;
+      --nav-w: 240px;
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--text);
+      background: var(--bg);
+    }
+    .top {
+      background: linear-gradient(135deg, #0d47a1 0%, #1565c0 45%, #1976d2 100%);
+      padding: 1.75rem 1.25rem 2rem;
+      box-shadow: 0 4px 24px rgba(13, 71, 161, 0.2);
+    }
+    /* 浅色卡片承载标题与说明，避免蓝底白字 + 灰底 code 继承白字导致不可读 */
+    .top-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      background: #ffffff;
+      color: var(--text);
+      border-radius: 12px;
+      padding: 1.5rem 1.5rem 1.35rem;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+    }
+    .top-inner h1 {
+      margin: 0 0 0.4em;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0a3d7a;
+    }
+    .top-inner p {
+      margin: 0;
+      font-size: 1.02rem;
+      max-width: 52em;
+      color: var(--text);
+    }
+    .top-inner p strong {
+      color: #0a3d7a;
+      font-weight: 700;
+    }
+    .top-inner code {
+      color: #1a1d21;
+      background: #e8ecf1;
+      border: 1px solid #d0d7e0;
+    }
+    .top-inner .meta {
+      margin-top: 1rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      line-height: 1.55;
+    }
+    .top-inner .meta code {
+      font-size: 0.95em;
+    }
+    .layout {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 1.5rem 1.25rem 3rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.5rem;
+    }
+    @media (min-width: 900px) {
+      .layout {
+        grid-template-columns: var(--nav-w) minmax(0, 1fr);
+        align-items: start;
+      }
+    }
+    nav.toc {
+      position: sticky;
+      top: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1rem 1rem 1.1rem;
+      font-size: 0.88rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    nav.toc strong {
+      display: block;
+      margin-bottom: 0.65em;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+    }
+    nav.toc a {
+      display: block;
+      color: var(--accent);
+      text-decoration: none;
+      padding: 0.28em 0;
+      border-radius: 4px;
+    }
+    nav.toc a:hover { text-decoration: underline; }
+    nav.toc a.toc-sub {
+      padding-left: 0.85rem;
+      font-size: 0.82rem;
+      color: #4a5568;
+    }
+    nav.toc a.toc-sub:hover { color: var(--accent); }
+    main.card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 1.75rem 1.75rem 2.25rem;
+      box-shadow: 0 1px 3px rgba(0,0,0,.06);
+    }
+    main h2 {
+      margin: 2rem 0 0.75rem;
+      font-size: 1.35rem;
+      padding-bottom: 0.35em;
+      border-bottom: 2px solid var(--accent);
+      scroll-margin-top: 16px;
+    }
+    main h2:first-of-type { margin-top: 0; }
+    main h3 { margin: 1.35rem 0 0.5rem; font-size: 1.08rem; color: #24292f; }
+    main h4 {
+      margin: 1.35rem 0 0.5rem;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #24292f;
+      scroll-margin-top: 16px;
+    }
+    main p { margin: 0.65em 0; }
+    main hr { border: 0; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+    main ol { margin: 0.5em 0; padding-left: 1.35em; }
+    main li { margin: 0.35em 0; }
+    code, .path {
+      font-family: ui-monospace, Menlo, Consolas, monospace;
+      font-size: 0.88em;
+      background: #eef1f4;
+      padding: 0.12em 0.38em;
+      border-radius: 4px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+      margin: 1em 0;
+    }
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.65rem;
+      text-align: left;
+      vertical-align: top;
+    }
+    th { background: #f0f3f7; font-weight: 600; }
+    tbody tr:nth-child(even) { background: #fafbfc; }
+    .mermaid-wrap {
+      margin: 1rem 0 1.25rem;
+      padding: 1rem;
+      background: #fafbfc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .mermaid-wrap.mermaid--simple {
+      min-height: 280px;
+    }
+    /* 4.2 双图上下栏：全宽单列纵向排列 */
+    .mermaid-split-42 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1.1rem;
+      margin: 1rem 0 1.25rem;
+    }
+    .mermaid-split-42 .split-panel {
+      margin: 0;
+      padding: 0.85rem 0.75rem 1rem;
+      background: #fff;
+      border: 1px solid #c5ccd6;
+      border-radius: 8px;
+      overflow-x: auto;
+    }
+    .mermaid-split-42 .split-panel h4 {
+      margin: 0 0 0.65rem;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: #0a3d7a;
+      line-height: 1.35;
+    }
+    .mermaid-split-42 .split-panel .mermaid-wrap {
+      margin: 0;
+      padding: 0.65rem 0.5rem;
+      background: #fafbfc;
+    }
+    .mermaid-note {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-bottom: 0.5rem;
+    }
+    .regex-list {
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--muted);
+      max-height: 200px;
+      overflow-y: auto;
+      padding: 0.75rem;
+      background: #fafbfc;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+    footer.foot {
+      margin-top: 2rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    @media print {
+      .top { background: #e8ecf1; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+      .top-inner { box-shadow: none; border: 1px solid #ccc; }
+      nav.toc { position: static; break-inside: avoid; }
+      .mermaid-wrap { break-inside: avoid; }
+      .mermaid-split-42 { break-inside: avoid; }
+      .mermaid-split-42 .split-panel { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <h1>jg-product-skill · 团队分享</h1>
+      <p>面向网信协调指挥平台等产品交付：将 <strong>需求 → 文档 → 合规 → 验收</strong> 用 Cursor <strong>主规则</strong> 与各 <strong>SKILL.md</strong> 串成可执行链路；下文汇总 <code>README.md</code> 与 <code>product/cursor-skills-architecture.md</code> 要点，便于内部分享与 onboarding。</p>
+      <p class="meta">源：仓库根目录 <code>README.md</code> · <code>product/cursor-skills-architecture.md</code> · 单文件可离线打开正文；架构图需联网加载 Mermaid。</p>
+    </div>
+  </header>
+
+  <div class="layout">
+    <nav class="toc" aria-label="本页目录">
+      <strong>目录</strong>
+      <a href="#sec-intro">1 工程简介（README）</a>
+      <a href="#sec-why">2 为什么选择它</a>
+      <a href="#sec-role">3 定位、维护者与上手路径</a>
+      <a href="#sec-arch">4 架构与图例</a>
+      <a href="#sec-m1">4.1 组成与引用关系</a>
+      <a class="toc-sub" href="#sec-m1-1">4.1.1 需求总控集合</a>
+      <a class="toc-sub" href="#sec-m1-2">4.1.2 验收成文规范</a>
+      <a class="toc-sub" href="#sec-m1-3">4.1.3 代码与规范</a>
+      <a class="toc-sub" href="#sec-m1-4">4.1.4 需求文档自检</a>
+      <a class="toc-sub" href="#sec-m1-5">4.1.5 log 日志记录</a>
+      <a class="toc-sub" href="#sec-m1-6">4.1.6 常用工具包</a>
+      <a href="#sec-m2">4.2 主流程（Skill）</a>
+      <a href="#sec-skills">5 Skill 全表</a>
+      <a href="#sec-guides">6 Guide / Template 归属</a>
+    </nav>
+
+    <main class="card">
+      <h2 id="sec-intro">1 工程简介（README）</h2>
+      <p>工程内编排代号 <code>das-product-design</code>。这是一套面向<strong>平台</strong>交付场景的 <strong>Cursor 规则 + Skills</strong>：把现场反复出现的问题，固化成<strong>可编排的流程、可验收的门禁、可对齐的 UI/模块条文</strong>。团队与 Agent 共用同一套真源。</p>
+
+      <h2 id="sec-why">2 为什么选择它</h2>
+      <table>
+        <thead>
+          <tr><th>常见处境</th><th>这套工程在做什么</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>需求正文有了，页面结构、独立页、目录树等问题却要拖到评审才被集中挑出来</td><td><strong>页面拆分先行</strong>：把门禁写进 Skill，先拆页再写正文。</td></tr>
+          <tr><td>文档与实现两套说法，对外很难保持口径一致</td><td><strong>需求为轴</strong>：改页面须同步文档；白皮书、规格表与需求联动。</td></tr>
+          <tr><td>每开新会话，AI 又像重新「临场发挥」，产出风格前后不一致</td><td><strong>规则 + Skill 真源</strong>：主规则分岔与各 SKILL.md 条文，让 Agent 有固定边界。</td></tr>
+          <tr><td>验收材料习惯后补，内容往往和当下产品已经脱节</td><td><strong>验收类 Skill</strong>：概要/详细/规格表/白皮书按规范询问与同步。</td></tr>
+        </tbody>
+      </table>
+      <p>不是「又一个通用提示词合集」，而是<strong>可迁入业务仓库</strong>、与 <code>product/需求文档/**</code> 等路径约定配套使用的<strong>交付型资产</strong>。</p>
+
+      <h2 id="sec-role">3 定位、维护者与上手路径</h2>
+      <p><strong>本工程</strong> = <code>.cursor/rules</code>（主规则分岔与底线） + <code>.cursor/skills/</code>（各阶段 SKILL.md + 配套 Guide）。适合产品、项目、分析、技术负责人及用 Cursor Agent 做需求成文、合规检查与对外材料同步的同事。</p>
+      <p><strong>维护者</strong>：项目管理与产品双线经验；强调流程能落地、文档能验收、规则能管住人与 AI。</p>
+      <p><strong>建议阅读顺序</strong>：</p>
+      <ol>
+        <li><code>.cursor/rules/jg-product-rules.mdc</code> — 主链路分叉与强制步骤</li>
+        <li><code>.cursor/skills/README.md</code> — 全部 name 与 SKILL.md 路径</li>
+        <li><code>product/cursor-skills-architecture.md</code> — 架构图与归属表</li>
+        <li>按需 <code>@</code> 具体 Skill（如 <code>das-requirement-delivery</code>、<code>das-code-generation</code>）</li>
+      </ol>
+      <p><strong>三步接入</strong>：迁入 <code>.cursor/rules</code> 与 <code>.cursor/skills</code> → 新会话做规则已加载确认 → 动 <code>product/需求文档/**</code> 时走 <code>das-requirement-delivery</code>。对内讲结构可分享本 HTML 与架构 Markdown。</p>
+
+      <hr>
+
+      <h2 id="sec-arch">4 架构与图例（cursor-skills-architecture）</h2>
+      <p>从 <strong>Skill</strong>（可 <code>@</code> 的 SKILL.md）与 <strong>Guide</strong>（流程/门禁条文 .md）描述 <code>.cursor/skills/</code>；子目录 README 多为索引，执行链上以各 SKILL 正文为准。编排与强制关系以 <code>jg-product-rules.mdc</code> 与各 SKILL.md 为准。</p>
+
+      <h3>图例</h3>
+      <table>
+        <thead><tr><th>类型</th><th>含义</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Skill</strong></td><td>含 YAML name / description 的 SKILL.md，可 <code>@name</code></td></tr>
+          <tr><td><strong>Guide</strong></td><td>无独立 name 的 .md，由某 Skill 显式引用后执行</td></tr>
+          <tr><td><strong>Template</strong></td><td>文档模板类 .md</td></tr>
+          <tr><td><strong>Compat</strong></td><td>历史兼容索引，条文以现行真源为准</td></tr>
+        </tbody>
+      </table>
+
+      <h3 id="sec-m1">4.1 组成与引用关系（总览）</h3>
+      <p class="mermaid-note">下图为<strong>分享用精简版</strong>，只保留包级与主边；完整节点与嵌套子图见仓库 <code>product/cursor-skills-architecture.md</code>。需联网加载 Mermaid。</p>
+      <div class="mermaid-wrap mermaid--simple"><div class="mermaid">
+flowchart TB
+  RULES(["jg-product-rules.mdc"])
+
+  RD(["das-requirement-delivery 需求总控"])
+  CG(["das-code-generation 代码与规范"])
+  ACC(["das-acceptance-materials 验收成文"])
+  R2H(["das-requirement-to-html Markdown→HTML"])
+
+  RULES --> RD
+  RULES --> CG
+  RD --> CG
+  RD --> ACC
+  RD -->|定稿确认后| R2H
+      </div></div>
+      <p><strong>总览图</strong>：为减少节点，未单独画出 <strong>das-agent-tooling</strong> 整包；其中 <code>das-requirement-to-html</code> 已在「定稿确认后」边体现，与 <code>das-rule-loading</code>、<code>das-self-improving-agent</code> 同属该包，详见 <a href="#sec-m1-6"><strong>4.1.6 常用工具包</strong></a>。需求文档交付须做<strong>自检与清单核对</strong>（见 <a href="#sec-m1-4"><strong>4.1.4 需求文档自检</strong></a>），并在仓库 <code>logs/</code> 落盘留痕（见 <a href="#sec-m1-5"><strong>4.1.5 log 日志记录</strong></a>）。</p>
+
+      <h4 id="sec-m1-1">4.1.1 需求总控集合</h4>
+      <p>路径：<code>.cursor/skills/das-requirement-delivery/</code>。主 Skill 编排<strong>需求文档落盘、版本与确认、交付清单、文档自检与 logs 留痕</strong>（自检见 <a href="#sec-m1-4"><strong>4.1.4</strong></a>，<code>logs/</code> 见 <a href="#sec-m1-5"><strong>4.1.5</strong></a>）；联动页面拆分、过程指南、嵌入类 Skill 与需求模板；动 <code>product/需求文档/**</code> 时以本包为总控入口。</p>
+      <p class="mermaid-note">分享用包内结构图；条文以 <code>das-requirement-delivery/SKILL.md</code> 与各嵌入 Skill 为准。</p>
+      <div class="mermaid-wrap mermaid--simple"><div class="mermaid">
+flowchart TB
+  subgraph RDpkg["包: das-requirement-delivery"]
+    RD["das-requirement-delivery 总控\n需求落盘·版本与确认·交付清单与 logs"]
+    TPL["Template · requirement-document-template\n章节骨架·第二编编写规则"]
+    PD["das-product-design\n新能力/范围未收敛时的产品设计"]
+    EDO["das-edit-delete-ops\n改删功能或行为时同步需求与门禁"]
+    PLS["das-page-layout-split\n先拆页再写正文·布局与独立页门禁"]
+    LS["Guides · layout + independent\n列表/锚点/弹层等区块细则"]
+    PG["das-process-guides · 6×L1\n目录布局·走查·字段·清单·版本等"]
+    EMB["嵌入 Skills ×4\n角色权限·数据来源·枚举·导入导出"]
+    FVR["das-field-validation-rules\n字段校验·正则按字段落盘"]
+    RR["regex-reference\n35+ 条格式参考 Guide"]
+
+    RD --> TPL
+    RD --> PD
+    RD --> EDO
+    RD --> PLS
+    RD --> PG
+    RD --> EMB
+    RD --> FVR
+    PLS --> LS
+    FVR --> RR
+  end
+      </div></div>
+      <p><strong>说明</strong>：嵌入类 Skill 共五类；图中「嵌入 Skills ×4」为角色权限、数据来源、枚举、导入导出四类合并展示；<code>das-field-validation-rules</code> 单独列出并指向 <code>regex-reference</code>。</p>
+      <p><strong>与定稿 / HTML</strong>：用户对「本次需求是否确认已完成？」确认并完成状态回写<strong>后须</strong>按 <code>das-requirement-to-html</code> 生成预览 HTML（见 <strong>4.2</strong> 与 <code>version-and-confirmation.md</code>）。</p>
+
+      <h4 id="sec-m1-2">4.1.2 验收成文规范</h4>
+      <p>路径：<code>.cursor/skills/das-acceptance-materials/</code>。面向概要设计、详细设计、功能规格表、白皮书等<strong>验收与对外材料</strong>；主规则要求<strong>先询问用户</strong>再按需调用，并与需求 / 产品变更保持同步（见 <code>das-whitepaper</code> 等 Skill）。</p>
+      <p class="mermaid-note">分享用包内结构图；白皮书含独立模板 Guide。</p>
+      <div class="mermaid-wrap mermaid--simple"><div class="mermaid">
+flowchart TB
+  subgraph ACC["包: das-acceptance-materials"]
+    OD["das-outline-design\n概要设计"]
+    DD["das-detailed-design\n详细设计"]
+    ST["das-spec-table\n功能规格表"]
+    WP["das-whitepaper\n白皮书"]
+    TPL["Guide: das-whitepaper-template.md\n（模板）"]
+
+    WP --> TPL
+    DD --> ST
+  end
+      </div></div>
+      <p><strong>与需求侧衔接</strong>：需求主链 <code>das-requirement-delivery</code> 在流程图中与概要 / 规格表 / 白皮书等存在联动边；详细设计产出与规格表之间亦有依赖（图中 <code>DD --> ST</code>）。</p>
+
+      <h4 id="sec-m1-3">4.1.3 代码与规范</h4>
+      <p>路径：<code>.cursor/skills/das-code-generation/</code>。主 Skill 编排<strong>前端代码生成总约束</strong>；界面与模块合规由两个 Skill 对照同一套 <strong>system-ui-design-spec</strong> Guide；示例数据由 <code>das-example-data-generation</code> 统筹时间与联系人等嵌入规范。</p>
+      <p class="mermaid-note">分享用包内结构图；条文以各 <code>SKILL.md</code> 为准。</p>
+      <div class="mermaid-wrap mermaid--simple"><div class="mermaid">
+flowchart TB
+  subgraph CGN["包: das-code-generation"]
+    CG["das-code-generation 总控"]
+    UI["das-ui-design-standard"]
+    MD["das-module-design-spec"]
+    SPEC["Guide: system-ui-design-spec\n现行三文件 + compat"]
+    EDG["das-example-data-generation"]
+    EDT["das-example-data-time"]
+    EDN["das-example-data-person-name"]
+
+    CG --> UI
+    CG --> MD
+    CG --> EDG
+    UI --> SPEC
+    MD --> SPEC
+    EDG --> EDT
+    EDG --> EDN
+  end
+      </div></div>
+      <p><strong>与需求侧衔接</strong>：主规则下，涉及页面功能 / 交互 / 布局 / 结构时，<code>das-requirement-delivery</code> 与 <code>das-ui-design-standard</code>、<code>das-module-design-spec</code> 常<strong>同时</strong>满足；用户确认定稿且明确要求写前端时，再进入 <code>das-code-generation</code>（见 <code>jg-product-rules.mdc</code>）。</p>
+
+      <h4 id="sec-m1-4">4.1.4 需求文档自检</h4>
+      <p>归属 <strong><code>das-requirement-delivery</code></strong> 阶段门禁：在 <code>product/需求文档/**</code> 落盘与交付收口时，须按下面两份 Guide 执行；条文全文以仓库内 <code>.md</code> 为准。结论与豁免须在 <code>logs/</code> 可追溯（格式见 <a href="#sec-m1-5"><strong>4.1.5</strong></a>）。</p>
+
+      <p><strong>（一）正文走查 · 三档时机（T1 / T2 / T3）</strong> — 文件：<code>das-process-guides/requirement-doc-content-check.md</code></p>
+      <table>
+        <thead><tr><th>档位</th><th>时机</th><th>要点</th></tr></thead>
+        <tbody>
+          <tr><td><strong>T1</strong></td><td>阶段 2，每篇需求正文落盘后</td><td>这轮<strong>每一篇</strong>动过的需求 <code>.md</code>，都按下面 A～I 过一遍；发现问题<strong>先改文档</strong>，再进下一阶段。</td></tr>
+          <tr><td><strong>T2</strong></td><td>阶段 3，若又改过需求正文</td><td>后面又改过哪篇，就<strong>只对那几篇</strong>再跑一遍；若这轮没动正文，可以说清楚为啥跳过。</td></tr>
+          <tr><td><strong>T3</strong></td><td>阶段 4，配合交付前清单</td><td>交卷前把<strong>所有要交付</strong>的需求 <code>.md</code> 再按 A～I 做<strong>最后一遍</strong>；要和清单<strong>第 15 条</strong>对得上，不能光勾「已执行」却根本没打开正文对照。</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>（二）正文走查 · 检查维度 A～I（逐项）</strong> — 与结构类门禁叠加；须在对话或 <code>logs/</code> 留「通过 / 不通过+问题清单」。</p>
+      <table>
+        <thead><tr><th style="width:3.5em">维度</th><th>主题</th><th>通俗理解（节选）</th></tr></thead>
+        <tbody>
+          <tr><td><strong>A</strong></td><td>元信息与版本</td><td>文里写的版本号，要和文件名里的 <code>-v*</code> 对得上；写了「已确认」就要有确认日期，别两头空或两头打架（细则见 <code>version-and-confirmation.md</code>）。</td></tr>
+          <tr><td><strong>B</strong></td><td>模板章节与顺序</td><td>模板规定该有的大标题别漏、顺序别乱；某一章实在不写，要说清楚<strong>为啥</strong>或指到<strong>哪份文档</strong>去看。</td></tr>
+          <tr><td><strong>C</strong></td><td>前后文要对上</td><td>前面概览吹过的能力，后面要有交代；列表、表单、详情、权限表和页面上能点的按钮，别各说各话、互相矛盾。</td></tr>
+          <tr><td><strong>D</strong></td><td>锚点与专题（若页上有锚点）</td><td>锚点清单有几条，下面就要有几块对应的专题说明和字段表；备注里写的小标题，在正文里一搜就能找到。</td></tr>
+          <tr><td><strong>E</strong></td><td>导入导出</td><td>页面上有导入/导出，正文里就要有对应章节；导入模板、导出列自己别写拧了。</td></tr>
+          <tr><td><strong>F</strong></td><td>说法、下拉、数据来源</td><td>同一个意思别好几个叫法；下拉选项要和「枚举」章节对得上；各张表里「数据从哪来」别互相打架。</td></tr>
+          <tr><td><strong>G</strong></td><td>流程和交互说法</td><td>流程图走的主路径，要和文字里写的页面、按钮一致；删东西、弹窗这类说法按平台统一口径写。</td></tr>
+          <tr><td><strong>H</strong></td><td>别写实现细节</td><td>别把路由、组件名、属性名等程序员才看的词写进需求——用产品能听懂的话写清楚就行（与清单第 12 条是一件事）。</td></tr>
+          <tr><td><strong>I</strong></td><td>多张表别打架</td><td>同一份文档里好几张表，或好几个文档里同一个字段：必填不必填、默认值、唯不唯一、从哪取数——别一处一套还没解释为啥能不一样。</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>（三）交付前漏调清单 · 条目 0～15（逐项）</strong> — 文件：<code>das-process-guides/pre-delivery-checklist.md</code>；阶段 4 <strong>须打开全文</strong>对照，并在 <code>logs/</code> 写入含 <strong>「交付前检查结果」</strong> 汇总块（建议块内逐条通过/不通过）。</p>
+      <table>
+        <thead><tr><th style="width:2.5em">#</th><th>检查项（标题）</th></tr></thead>
+        <tbody>
+          <tr><td>0</td><td>生成步骤计划日志（须在正文落盘前写入 <code>logs/</code>）</td></tr>
+          <tr><td>1</td><td>页面拆分门禁（含页面结构 ASCII 框线图）</td></tr>
+          <tr><td>2</td><td>目录树章节门禁（判定需则必有 <code>### 目录树</code>）</td></tr>
+          <tr><td>3</td><td>列表卡片章节门禁（判定需则必有 <code>### 列表卡片</code> 与框线图）</td></tr>
+          <tr><td>4</td><td>独立页面判定（2.13 步，结论进拆分/生成步骤）</td></tr>
+          <tr><td>5</td><td>导入导出门禁（有信号须调用 <code>das-import-export-fields</code> 并落盘字段）</td></tr>
+          <tr><td>6</td><td>清单同步（README / 映射 / 防漏改 diff）</td></tr>
+          <tr><td>7</td><td>总结披露（回复列明本次 Skill，含适用时的导入导出 Skill）</td></tr>
+          <tr><td>8</td><td>文档防重（标题唯一、无重复正文块）</td></tr>
+          <tr><td>9</td><td>联动产物边界（后置 Skill 仅片段、不整篇拼入）</td></tr>
+          <tr><td>10</td><td>列表字段完整性（必备列；多专题分表；<code>### 枚举</code> 与 <code>das-enum-management</code> 一致）</td></tr>
+          <tr><td>11</td><td>锚点-字段表映射完整性（明细条数 = 专题小节；<code>#####</code> 字段表）</td></tr>
+          <tr><td>12</td><td>需求正文去组件化（无组件库标签/属性泄漏）</td></tr>
+          <tr><td>13</td><td>条件字段组开关映射（说明列写清触发开关字段名与值）</td></tr>
+          <tr><td>14</td><td>字段命名与页面一致性（列名与展示文案、同义混用）</td></tr>
+          <tr><td>15</td><td>需求文档内容检查 T3 终检（与上文 T1/T2 记录一致，不得口头代替）</td></tr>
+        </tbody>
+      </table>
+
+      <p><strong>（四）生成步骤与日志先后</strong>：向用户输出「生成步骤」的<strong>同一轮或紧随其后</strong>写入 <code>logs/</code>；禁止正文已落盘再补计划（对应清单 <strong>第 0 项</strong>）。</p>
+      <p><strong>说明</strong>：上表为分享用<strong>摘要</strong>；子 bullet、例外与「不得交付」条件以仓库内两份 <code>.md</code> 全文为准。日志目录与文件命名见 <a href="#sec-m1-5"><strong>4.1.5</strong></a>。</p>
+
+      <h4 id="sec-m1-5">4.1.5 log 日志记录</h4>
+      <p>路径：仓库根目录 <code>logs/</code>（<strong>不是</strong> <code>.cursor/</code> 下的本地日志）。由 <strong><code>das-requirement-delivery</code></strong> 约定：需求文档交付流程中须将<strong>生成步骤计划</strong>与<strong>交付前检查</strong>等留痕写入该目录；自检条目见 <a href="#sec-m1-4"><strong>4.1.4</strong></a>；条文见 <code>das-requirement-delivery/SKILL.md</code> 与 <code>das-process-guides/pre-delivery-checklist.md</code>。</p>
+      <ul>
+        <li><strong>文件命名</strong>：<code>YYYYMMDD</code> + 四位序号 + <code>.log</code>（例：<code>202605040001.log</code>）；一次调用对应<strong>一个</strong>日志文件。</li>
+        <li><strong>最少内容</strong>：文首元信息（日期、任务简述、类型）；与当轮对话中展示的「生成步骤」正文<strong>完全一致</strong>的全文；可含需求路径、是否触发定稿问句等。</li>
+        <li><strong>交付前检查</strong>：须打开 <code>pre-delivery-checklist.md</code> 全文自检，并在日志中写入含<strong>「交付前检查结果」</strong>的汇总块（可与正文走查 T1/T2/T3 同轮互引）。</li>
+      </ul>
+      <p><strong>说明</strong>：<code>logs/</code> 与 <code>das-agent-tooling</code> 无包级绑定；本小节只说明需求交付链路的<strong>审计留痕</strong>位置与门禁。</p>
+
+      <h4 id="sec-m1-6">4.1.6 常用工具包</h4>
+      <p>路径：<code>.cursor/skills/das-agent-tooling/</code>。对应包名 <strong><code>das-agent-tooling</code></strong>：与需求主链<strong>松耦合</strong>，提供会话开场<strong>规则加载确认</strong>（<code>das-rule-loading</code>）、仅调整规则与 Skills 时的<strong>自改进</strong>（<code>das-self-improving-agent</code>），以及需求定稿后的 <strong>Markdown→HTML</strong> 预览（<code>das-requirement-to-html</code>，亦见 <strong>4.1.1</strong> 与 <code>version-and-confirmation.md</code>）。</p>
+      <p class="mermaid-note">分享用包内结构图；各工具触发条件以对应 <code>SKILL.md</code> 为准。</p>
+      <div class="mermaid-wrap mermaid--simple"><div class="mermaid">
+flowchart TB
+  subgraph AGTpkg["包: das-agent-tooling（常用工具）"]
+    RL["das-rule-loading\n规则加载确认"]
+    SIA["das-self-improving-agent\n规则/Skill 自改进"]
+    R2H["das-requirement-to-html\nMD→HTML 预览"]
+  end
+      </div></div>
+      <p><strong>说明</strong>：<code>das-requirement-to-html</code> 可经用户显式选用，或在 <code>das-requirement-delivery</code> 定稿确认后<strong>须</strong>调用；<strong>不</strong>替代 <code>das-code-generation</code> 业务前端实现。</p>
+
+      <h3 id="sec-m2">4.2 主流程与强制调用（仅 Skill 名）</h3>
+      <p class="mermaid-note">拆成<strong>上下两幅</strong>：<strong>上</strong>为「规则 → 设计 → 需求主链」与 HTML 预览边；<strong>下</strong>为「承接需求交付」的页面强校验、代码与验收材料。语义与原先单张大图一致。</p>
+      <div class="mermaid-split-42">
+        <div class="split-panel">
+          <h4>4.2-1 规则加载 · 产品设计 · 需求主链</h4>
+          <div class="mermaid-wrap mermaid--simple"><div class="mermaid">
+%%{init: {'flowchart': {'nodeSpacing': 28, 'rankSpacing': 40, 'padding': 12}, 'themeVariables': {'fontSize': '15px'}}}%%
+flowchart TB
+  RL["das-rule-loading"]
+  subgraph P1["可选前置"]
+    PD["das-product-design"]
+  end
+  subgraph P2["需求主链"]
+    RD["das-requirement-delivery"]
+    PS["das-page-layout-split"]
+    PG["das-process-guides\n（Guide 包，非 Skill）"]
+    EMSK["嵌入 Skills\npermission · data-source · enum\nimport-export · field-validation"]
+    EDO["das-edit-delete-ops"]
+  end
+  SI["das-self-improving-agent\n（旁路 · 仅改规则/Skill 时）"]
+  subgraph PTOOL["HTML 预览"]
+    R2H["das-requirement-to-html\n显式选用 · 定稿后须调用"]
+  end
+  RL --> PD
+  PD --> RD
+  RD --> PS
+  PS --> RD
+  RD --> PG
+  RD --> EMSK
+  RD -.步骤3.-> EDO
+  RD -.定稿确认后.-> R2H
+          </div></div>
+        </div>
+        <div class="split-panel">
+          <h4>4.2-2 承接 RD：页面合规 · 代码 · 验收</h4>
+          <div class="mermaid-wrap mermaid--simple"><div class="mermaid">
+%%{init: {'flowchart': {'nodeSpacing': 28, 'rankSpacing': 40, 'padding': 12}, 'themeVariables': {'fontSize': '15px'}}}%%
+flowchart TB
+  RD["das-requirement-delivery\n（与上图同一节点）"]
+  subgraph P3["页面非纯文案 · 强制"]
+    UI["das-ui-design-standard"]
+    MS["das-module-design-spec"]
+    G_UIS["system-ui-design-spec\n（Guide 真源三文件）"]
+  end
+  subgraph P4["代码 · 用户确认后"]
+    CG["das-code-generation"]
+    ED["das-example-data-generation\ntime · person-name"]
+  end
+  subgraph P5["验收 · 询问后"]
+    OD["das-outline-design"]
+    DD["das-detailed-design"]
+    ST["das-spec-table"]
+    WP["das-whitepaper"]
+  end
+  RD -.页面非纯文案.-> UI
+  RD -.页面非纯文案.-> MS
+  UI --> G_UIS
+  MS --> G_UIS
+  RD -.定稿后用户确认.-> CG
+  CG --> UI
+  CG --> MS
+  CG -.示例数据.-> ED
+  RD --> OD
+  RD --> ST
+  RD --> WP
+  DD --> ST
+  DD --> WP
+          </div></div>
+        </div>
+      </div>
+
+      <h3>图 4.2 要点</h3>
+      <ul>
+        <li><strong>两幅图的关系</strong>：下图以 <code>das-requirement-delivery</code> 为承上启下的枢纽，与上图主链中的 RD 为同一 Skill；拆图仅为分享时可读性。</li>
+        <li><strong>das-process-guides</strong>：与 RD 相连的是 Guide 目录整体，执行时按 SKILL 内路径逐文件打开。</li>
+        <li><strong>das-page-layout-split</strong>：编排 layout-sections/* 与 independent-pages/*。</li>
+        <li><strong>das-field-validation-rules</strong>：编排 regex-reference/* 各条 Guide。</li>
+        <li><strong>system-ui-design-spec</strong>：由 das-ui-design-standard 与 das-module-design-spec 共同对照。</li>
+        <li><strong>das-requirement-to-html</strong>：显式可选用；用户对「本次需求是否确认已完成？」确认定稿并完成状态回写<strong>后须调用</strong>（默认与源 .md 同目录 .html，常用 build_full_html.py）；不替代 das-code-generation。</li>
+      </ul>
+
+      <hr>
+
+      <h2 id="sec-skills">5 Skill 全表（执行入口）</h2>
+      <p>以下均为 <code>SKILL.md</code>。<strong>name</strong> 与 YAML 中 <code>name</code> 及 Cursor <code>@</code> 引用一致；<strong>Skill 名称</strong> 为分享用中文简称，与各文件 <code>description</code> 首段语义对齐（细则以对应 <code>SKILL.md</code> 为准）。</p>
+      <table>
+        <thead><tr><th>name</th><th>Skill 名称</th><th>路径（相对仓库根）</th></tr></thead>
+        <tbody>
+          <tr><td>das-requirement-delivery</td><td>需求文档交付与定稿留痕</td><td>.cursor/skills/das-requirement-delivery/SKILL.md</td></tr>
+          <tr><td>das-page-layout-split</td><td>页面布局拆分与章节门禁</td><td>.cursor/skills/das-requirement-delivery/das-page-layout-split-skills/SKILL.md</td></tr>
+          <tr><td>das-product-design</td><td>产品设计（需求前）</td><td>.cursor/skills/das-requirement-delivery/das-product-design/SKILL.md</td></tr>
+          <tr><td>das-edit-delete-ops</td><td>编辑 / 删除与行为变更维护</td><td>.cursor/skills/das-requirement-delivery/das-edit-delete-ops/SKILL.md</td></tr>
+          <tr><td>das-user-role-permission</td><td>需求文档·角色权限</td><td>.cursor/skills/das-requirement-delivery/das-requirement-embed-skills/das-user-role-permission/SKILL.md</td></tr>
+          <tr><td>das-data-source</td><td>需求文档·数据来源</td><td>.cursor/skills/das-requirement-delivery/das-requirement-embed-skills/das-data-source/SKILL.md</td></tr>
+          <tr><td>das-enum-management</td><td>需求文档·静态枚举</td><td>.cursor/skills/das-requirement-delivery/das-requirement-embed-skills/das-enum-management/SKILL.md</td></tr>
+          <tr><td>das-import-export-fields</td><td>需求文档·导入导出字段</td><td>.cursor/skills/das-requirement-delivery/das-requirement-embed-skills/das-import-export-fields/SKILL.md</td></tr>
+          <tr><td>das-field-validation-rules</td><td>需求文档·字段验证规则</td><td>.cursor/skills/das-requirement-delivery/das-requirement-embed-skills/das-field-validation-rules/SKILL.md</td></tr>
+          <tr><td>das-rule-loading</td><td>规则加载确认</td><td>.cursor/skills/das-agent-tooling/das-rule-loading/SKILL.md</td></tr>
+          <tr><td>das-self-improving-agent</td><td>规则与 Skill 自改进</td><td>.cursor/skills/das-agent-tooling/das-self-improving-agent/SKILL.md</td></tr>
+          <tr><td>das-requirement-to-html</td><td>需求 Markdown → HTML 预览</td><td>.cursor/skills/das-agent-tooling/das-requirement-to-html/SKILL.md</td></tr>
+          <tr><td>das-code-generation</td><td>前端代码生成总约束</td><td>.cursor/skills/das-code-generation/SKILL.md</td></tr>
+          <tr><td>das-ui-design-standard</td><td>平台界面设计合规</td><td>.cursor/skills/das-code-generation/das-platform-design-specs/das-ui-design-standard/SKILL.md</td></tr>
+          <tr><td>das-module-design-spec</td><td>平台功能模块设计规范</td><td>.cursor/skills/das-code-generation/das-platform-design-specs/das-module-design-spec/SKILL.md</td></tr>
+          <tr><td>das-example-data-generation</td><td>示例数据生成总规范</td><td>.cursor/skills/das-code-generation/das-example-data-generation/SKILL.md</td></tr>
+          <tr><td>das-example-data-time</td><td>示例数据·时间</td><td>.cursor/skills/das-code-generation/das-example-data-generation/das-example-data-embed-skills/das-example-data-time/SKILL.md</td></tr>
+          <tr><td>das-example-data-person-name</td><td>示例数据·人名</td><td>.cursor/skills/das-code-generation/das-example-data-generation/das-example-data-embed-skills/das-example-data-person-name/SKILL.md</td></tr>
+          <tr><td>das-outline-design</td><td>概要设计说明书</td><td>.cursor/skills/das-acceptance-materials/das-outline-design/SKILL.md</td></tr>
+          <tr><td>das-detailed-design</td><td>详细设计说明书</td><td>.cursor/skills/das-acceptance-materials/das-detailed-design/SKILL.md</td></tr>
+          <tr><td>das-spec-table</td><td>平台功能规格表</td><td>.cursor/skills/das-acceptance-materials/das-spec-table/SKILL.md</td></tr>
+          <tr><td>das-whitepaper</td><td>产品白皮书</td><td>.cursor/skills/das-acceptance-materials/das-whitepaper/SKILL.md</td></tr>
+        </tbody>
+      </table>
+
+      <h2 id="sec-guides">6 Guide / Template 归属（摘要）</h2>
+      <h3>6.1 das-requirement-delivery</h3>
+      <table><thead><tr><th>类型</th><th>路径</th></tr></thead><tbody>
+        <tr><td>Template</td><td>das-requirement-delivery/das-requirement-document/requirement-document-template.md</td></tr>
+      </tbody></table>
+
+      <h3>6.2 das-process-guides（L1）</h3>
+      <table>
+        <thead><tr><th>Guide</th><th>路径</th></tr></thead>
+        <tbody>
+          <tr><td>交付前清单</td><td>das-requirement-delivery/das-process-guides/pre-delivery-checklist.md</td></tr>
+          <tr><td>正文走查</td><td>das-requirement-delivery/das-process-guides/requirement-doc-content-check.md</td></tr>
+          <tr><td>字段表口径</td><td>das-requirement-delivery/das-process-guides/field-writing-rules.md</td></tr>
+          <tr><td>需求目录布局</td><td>das-requirement-delivery/das-process-guides/requirement-docs-directory-layout.md</td></tr>
+          <tr><td>索引与映射同步</td><td>das-requirement-delivery/das-process-guides/readme-sync.md</td></tr>
+          <tr><td>版本与定稿</td><td>das-requirement-delivery/das-process-guides/version-and-confirmation.md</td></tr>
+        </tbody>
+      </table>
+
+      <h3>6.3 das-page-layout-split（前缀：das-page-layout-split-skills/）</h3>
+      <p>页面结构、列表、列表卡片、查询区、工具栏、目录树、锚点、弹层；独立页：<code>independent-pages/das-detail-page-check.md</code>、<code>detail-page-flow.md</code>。完整表见架构文档。</p>
+
+      <h3>6.4 das-field-validation-rules · regex-reference</h3>
+      <p>共 35 条格式参考条目；根路径：<code>.cursor/skills/das-requirement-delivery/das-requirement-embed-skills/das-field-validation-rules/regex-reference/</code></p>
+      <div class="regex-list">administrative-licence-doc-number-cn · asn-bgp · bank-card-number · date-iso-yyyy-mm-dd · datetime-iso · domain-name · email · foreign-permanent-resident-id · gb-t-2260-division-code · geographic-coordinates-wgs84 · government-procurement-project-code-cn · government-service-order-no-cn · hk-mo-mainland-travel-permit · icp-filing-number-cn · identity-card · ipv4-cidr · ipv4 · ipv6 · landline-phone · license-plate-cn · mac-address · md5-hex · mobile-phone · mps-public-security-filing-cn · official-document-wenhao-cn · organization-code · passport-cn · port-number · postal-code-cn · semver-loose · sha256-hex · taiwan-mainland-travel-permit · taxpayer-identification-number-cn · unified-social-credit-code · url · uuid</div>
+
+      <h3>6.5 system-ui-design-spec</h3>
+      <p>前缀：<code>.cursor/skills/das-code-generation/das-platform-design-specs/system-ui-design-spec/</code> — <code>global-layout.md</code>、<code>business-page-structure.md</code>、<code>component-styles.md</code>（现行）；Compat：<code>ui-design-standards.md</code>、<code>functional-module-design-spec.md</code>。</p>
+
+      <h3>6.6 das-whitepaper 与 6.7 das-requirement-to-html</h3>
+      <p>白皮书模板：<code>das-acceptance-materials/das-whitepaper/das-whitepaper-template/das-whitepaper-template.md</code>。</p>
+      <p>HTML 工具包：<code>das-agent-tooling/das-requirement-to-html/build_full_html.py</code>、<code>inline-html-style-template.md</code>。</p>
+
+      <h3>6.8 维护说明</h3>
+      <p>新增或移动 Skill / Guide / Template 时，须同步 <code>product/cursor-skills-architecture.md</code> 与 <code>jg-product-rules.mdc</code>；真源仍以各 SKILL.md 与主规则为准。</p>
+
+      <footer class="foot">
+        本页为分享用静态汇总，条文以仓库内 Markdown 与 SKILL 为准。生成说明：单文件 HTML，架构图依赖 jsDelivr 上的 Mermaid。
+      </footer>
+    </main>
+  </div>
+
+  <script type="module">
+    import mermaid from "https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.esm.min.mjs";
+    mermaid.initialize({
+      theme: "neutral",
+      securityLevel: "strict",
+      flowchart: {
+        htmlLabels: true,
+        curve: "basis",
+        nodeSpacing: 28,
+        rankSpacing: 40,
+        padding: 12,
+      },
+      themeVariables: {
+        fontSize: "15px",
+      },
+    });
+    await mermaid.run({ querySelector: ".mermaid" });
+  </script>
+</body>
+</html>
